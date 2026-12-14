@@ -327,7 +327,10 @@ export function locomotive(root,material){
   }
  }
  const staticMesh=batch(p,material);bake(staticMesh.geometry)
- return {move,cord,update(s){
+ return {move,cord,runningGear(visible){
+  for(let {pivot} of wheels)pivot.visible=visible
+  for(let {rod,arm,slide} of rods)rod.visible=arm.visible=slide.visible=visible
+ },update(s){
   pressure(s.psi/240);speed(s.v*3.6/80);brake(s.line*.83)
   move[0].rotation.x=(s.power-.5)*1.26;move[1].rotation.x=(s.brake-.5)*1.26
   cord.position.y=3.677-.149*s.whistle

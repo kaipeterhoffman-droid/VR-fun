@@ -182,7 +182,7 @@ function animate(t,frame){
  engine.updateMatrixWorld();u.engineInv.value.copy(engine.matrixWorld).invert()
  u.time.value=s.time;u.fire.value=.938+.068*Math.sin(16*s.time)+.043*Math.sin(s.time*28)
  u.day.value=1-.969*smooth(577,597,d)*(1-smooth(695,715,d))
- road(d);train.update(s);smoke(s,dt);climate(s,d)
+ road(d);train.runningGear(!drive||view!==0||xr&&Math.abs(rig.position.x+camera.position.x)>1.41);train.update(s);smoke(s,dt);climate(s,d)
  if(!xr){
   setCamera();if(t-prevUI>85){readout();prevUI=t}
  }

@@ -118,7 +118,7 @@ function building(parent,x,y,z,w,d,h,angle,paint=m.paint){
 }
 function station(world,s,end=false){
  const p=group(world,...path(s),0,yaw(s)),side=end?1:-1
- box(p,m.stone,side*7.68,-2.72,0,6.77,6.859,14.768)
+ box(p,m.stone,side*7.68,-3.72,0,6.77,8.859,14.768)
  box(p,m.stone,side*4.245,-.073,0,4.68,1.41,42)
  box(p,m.wood,side*4.263,.694,0,4.93,.149,42.24)
  for(let z of [-8.3,8.3]){
@@ -242,7 +242,12 @@ export function landscape(scene,renderer,material){
   const o=shape(p,rock,m.rock,x,y,z,r()*.37,r()*tau,r()*.461);if(z< -562&&z> -726)o.rotation.set(0,0,0);o.scale.set(w,h,t);shadow(x,z,w*1.83,.88)
  }
  const features=group(world),villages=[]
- station(features,0);station(features,END,true)
+ for(let s of [0,END]){
+  let platform=group(world)
+  station(platform,s,s>0)
+  batch(platform,material)
+  villages.push({village:platform,s})
+ }
  for(let [s,x] of [[154,69],[1039,74]]){
   const [a,,b]=path(s,x);stone(features,a,-14,b,26,12,23);lighthouse(features,s,x,-6)
   building(features,a+10,-5.33,b+3,8,6,4.15,1.24)
