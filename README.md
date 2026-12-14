@@ -5,6 +5,7 @@ WebXR toys for Quest 3, built on Meta's Immersive Web SDK.
 | Game | Play (open in the Quest browser) |
 | --- | --- |
 | **Trick Shot**: two players, one headset, your real room | https://kaipeterhoffman-droid.github.io/VR-fun/ |
+| **Kestrel** · Drive a steam locomotive on the Tidewater Line | [Play in Quest Browser](https://kaipeterhoffman-droid.github.io/VR-fun/kestrel/) · [Controls and source](./kestrel-src/) |
 | **Ífing**: a Norse forest river by canoe | https://kaipeterhoffman-droid.github.io/VR-fun/ifing/ |
 
 ## Ífing (a river by canoe)

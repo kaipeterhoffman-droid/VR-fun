@@ -1,0 +1,43 @@
+KESTREL  /  THE TIDEWATER LINE
+
+Surface maps and sky from Poly Haven, CC0
+https://polyhaven.com/license
+
+alloy  https://polyhaven.com/a/metal_plate
+rust  https://polyhaven.com/a/rusty_metal_03
+wood  https://polyhaven.com/a/wood_table_worn
+ties  https://polyhaven.com/a/weathered_brown_planks
+cliff  https://polyhaven.com/a/rock_face_03
+rock  https://polyhaven.com/a/dark_rock
+ground  https://polyhaven.com/a/forest_ground_04
+grass  https://polyhaven.com/a/grass_ground
+brick  https://polyhaven.com/a/brick_moss_001
+gravel  https://polyhaven.com/a/gravel_stones
+bark  https://polyhaven.com/a/bark_brown_02
+sky  https://polyhaven.com/a/qwantani_sunset_puresky
+
+WebP files with the N suffix are normal maps.
+
+Rendering engine and geometry utilities
+https://threejs.org
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kestrel • The Tidewater Line</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101c20;color:#fff2d4;font:15px 'Segoe UI',sans-serif;overflow:hidden;user-select:none}canvas{position:fixed;inset:0;touch-action:none}button{font:600 14px 'Segoe UI',sans-serif;cursor:pointer;border:1px solid #f6e3bb77;color:inherit;background:#111c20b3;border-radius:3px;padding:12px 19px;touch-action:none}button:hover,button.active{background:#39585a}button:focus-visible{outline:2px solid #fff}
+#intro{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,18,22,.91),rgba(13,25,29,.65) 27%,transparent 65%),linear-gradient(0deg,#0005,transparent 28%);display:flex;align-items:center;padding:6vw;pointer-events:none}
+#intro section{max-width:490px}#intro button{pointer-events:auto}
+small,.label{text-transform:uppercase;font-weight:600;letter-spacing:.27em;color:#f8d48e;font-size:11px}
+h1{font:italic normal clamp(78px,9vw,143px)/1.07 Georgia;margin:13px 0 14px;letter-spacing:-.055em;text-shadow:0 2px 14px #14100933}
+#route{font:20px Georgia;display:flex;align-items:center;gap:14px}
+#route i{width:64px;height:1px;background:#f5d798;position:relative}
+#route i:after,#route i:before{content:'';display:block;position:absolute;top:-2px;width:5px;height:5px;background:#f5d798;transform:rotate(45deg)}
+#route i:after{right:0}
+#actions{margin:40px 0 19px;display:flex;gap:9px;flex-wrap:wrap}
+#vr,#go{font-size:16px;padding:14px 28px}#vr,#vr[hidden]+#go,#again{color:#192222;background:#ffda92;border-color:#f6dfb9}
+#vr:hover,#vr[hidden]+#go:hover,#again:hover{background:#ffeac3}
+#notes{color:#f3ebdda8;font-size:14px;max-width:350px;line-height:1.6}
+#stamp{position:absolute;bottom:5vh;left:6vw;color:#ffeac9ce;letter-spacing:.17em;font-size:10px}
+#load{margin:38px 0 18px;width:240px;font:16px Georgia}progress{margin-top:13px;width:100%;height:5px;accent-color:#f5cf85;display:block}
+[hidden],#intro[hidden],#actions[hidden]{display:none!important}
+#hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:19px}
+#hud button,#hud input{pointer-events:auto}
+#top,#foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+#top{align-self:stretch;justify-content:space-between}
+#where,#foot,#readout{padding:10px 14px;background:#0c191ce6;backdrop-filter:blur(9px);border:1px solid #ffdf9c40;border-radius:5px;box-shadow:0 3px 10px #10111135}
+#foot{padding:10px;gap:10px}
+#where,#readout{font-size:12px;font-weight:600;letter-spacing:.12em}
+#foot label{display:flex;gap:4px;flex-direction:column;text-align:center;font-size:11px;text-transform:uppercase;font-weight:600;letter-spacing:.07em}
+#foot input{accent-color:#efbc67;width:118px;height:14px}#foot #brake{accent-color:#d06b49}
+#help{font-size:12px;text-shadow:0 1px 4px black;text-align:center;margin-bottom:9px;color:#fff6e7}
+#message{background:#0c181dee;border:1px solid #ffe2a144;padding:25px;text-align:center;pointer-events:auto}
+#message h2{font:28px Georgia;margin:0 0 16px}
+@media(max-width:780px){#intro{background:linear-gradient(0deg,#0b151bf5 4%,transparent 88%);align-items:flex-end;padding-bottom:12vh}#intro h1{font-size:76px}#actions{margin:20px 0 12px}#hud{padding:7px}#foot button{font-size:12px;padding:8px}#foot input{width:94px}#help{display:none}#top{gap:2px}#where,#readout{font-size:10px;padding:8px}#foot{gap:6px}}
+</style></head><body>
+<div id="intro">
+<section>
+<small>THE TIDEWATER LINE &nbsp; • &nbsp; Nº 27</small>
+<h1>Kestrel</h1>
+<div id="route">Pine Reach <i></i> Gull Point</div>
+<div id="load">Raising steam…<progress max="100" value="5"></progress></div>
+<div id="actions" hidden><button id="vr" hidden>Enter VR</button><button id="go">Drive the train</button></div>
+<div id="notes"></div>
+</section><div id="stamp">KESTREL RAILWAY &nbsp; / &nbsp; 1912 &nbsp; &nbsp; ◆ &nbsp; &nbsp; 1.44 KM</div>
+</div>
+<div id="hud" hidden>
+<div id="top"><span id="where"></span><span id="readout"></span></div>
+<div id="message" hidden><h2></h2><button id="again">Ride again</button> <button id="home">Return to title</button></div>
+<div><div id="help">Drag to look &nbsp; • &nbsp; W / S &nbsp; Steam &nbsp; • &nbsp; ↑ / ↓ &nbsp; Brake &nbsp; • &nbsp; Space &nbsp; Whistle &nbsp; • &nbsp; C &nbsp; View &nbsp; • &nbsp; H &nbsp; Hide</div>
+<div id="foot">
+<label><span id="regName">Regulator</span><input aria-label="Regulator" id="power" type="range" min="0" max="100"></label>
+<label><span id="brName">Brake</span><input aria-label="Brake" id="brake" type="range" min="0" max="100"></label>
+<button id="auto">Auto</button><button id="horn">Whistle</button><button id="view">View</button><button id="mute">Mute</button><button id="pause">Pause</button>
+</div></div></div>
+<script src="./ride.js"></script>
+</body></html>

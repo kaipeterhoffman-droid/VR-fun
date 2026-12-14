@@ -1,0 +1,10 @@
+{
+  "name": "kestrel-tidewater",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --legal-comments=inline --target=es2022 --outfile=../public/kestrel/ride.js && node -e \"require('fs').copyFileSync('index.html','../public/kestrel/index.html')\""
+  },
+  "dependencies": { "three": "0.187.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
