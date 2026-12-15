@@ -1,6 +1,6 @@
 KESTREL  /  THE TIDEWATER LINE
 
-Surface maps and sky from Poly Haven, CC0
+Surface maps, foliage, rock meshes and sky from Poly Haven, CC0
 https://polyhaven.com/license
 
 alloy  https://polyhaven.com/a/metal_plate
@@ -15,6 +15,13 @@ brick  https://polyhaven.com/a/brick_moss_001
 gravel  https://polyhaven.com/a/gravel_stones
 bark  https://polyhaven.com/a/bark_brown_02
 sky  https://polyhaven.com/a/qwantani_sunset_puresky
+
+fir bark and twigs  https://polyhaven.com/a/fir_tree_01
+pine needles  https://polyhaven.com/a/pine_tree_01
+fern fronds  https://polyhaven.com/a/fern_02
+leaves  https://polyhaven.com/a/shrub_01
+grass tufts  https://polyhaven.com/a/grass_medium_01
+simplified boulder meshes  https://polyhaven.com/a/rock_moss_set_01
 
 WebP files with the N suffix are normal maps.
 

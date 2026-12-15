@@ -2,7 +2,7 @@ import {T,V,clamp} from './kit.js'
 export const u={},sun=V(.66,.205,-.725).normalize()
 for(const [k,v] of Object.entries({sun,time:0,day:1,fire:1,engineInv:new T.Matrix4(),moss:null,reflections:null,cavity:null,shadow:null,sunPV:new T.Matrix4(),terrainPV:new T.Matrix4(),treesDepth:null}))u[k]={value:v}
 export async function textures(progress){
- const names='alloy alloyN wood woodN ties tiesN rust rustN sky cliff cliffN gravel gravelN ground brick bark rock grass'.split(' ')
+ const names='alloy alloyN wood woodN ties tiesN rust rustN sky cliff cliffN gravel gravelN ground brick bark rock grass boughs timberline firBark litter'.split(' ')
  let n=0
  await Promise.all(names.map(async name=>{
   const tex=await new T.TextureLoader().loadAsync(window.MEDIA?.[name]||'./media/'+name+'.webp')
@@ -51,7 +51,18 @@ float visibility(sampler2D tex,vec3 v,vec2 stepUV,float bias){
  texture2D(tex,t.xy+vec2(stepUV.x,-stepUV.y)).r,texture2D(tex,t.xy+vec2(-stepUV.x,stepUV.y)).r);
  return mix(dot(smoothstep(vec4(z-.00008),vec4(z+.00008),d),vec4(.25)),1.,smoothstep(.84,1.,outside));
 }
-float litAt(vec3 p){return visibility(treesDepth,(terrainPV*vec4(p,1.)).xyz,vec2(.00027),.00124);}
+float litAt(vec3 p){
+ vec3 uv=(terrainPV*vec4(p,1.)).xyz*.5+.5;
+ float edge=max(abs(uv.x-.5),abs(uv.y-.5));
+ if(edge>=.5)return 1.;
+ vec2 pixel=uv.xy*2048.-.5;
+ vec2 f=fract(pixel),q=(floor(pixel)+.5)/2048.;
+ vec2 dp=vec2(1./2048.,0.);
+ vec4 z=vec4(texture2D(treesDepth,q).r,texture2D(treesDepth,q+dp.xy).r,
+             texture2D(treesDepth,q+dp.yx).r,texture2D(treesDepth,q+dp.xx).r);
+ vec4 vis=smoothstep(vec4(uv.z-.00132),vec4(uv.z-.00116),z);
+ return mix(mix(mix(vis.x,vis.y,f.x),mix(vis.z,vis.w,f.x),f.y),1.,smoothstep(.42,.5,edge));
+}
 `
 const vertex=`
 attribute vec3 kind,color;
@@ -145,11 +156,12 @@ export function surface(engine){
  gl_FragColor=vec4(c,1.);
  }`:`
  uniform float mirrorPass;
- uniform sampler2D moss,gravel,gravelN,rock,cliff,cliffN,ground,brick,bark,grass;
+ uniform sampler2D litter,firBark,moss,gravel,gravelN,rock,cliff,cliffN,ground,brick,bark,grass;
  void main(){
  vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
  if(mirrorPass>.5&&P.y< -13.8)discard;
  vec3 base=C;float m=K.x;
+ vec2 detailUV=U;
  vec3 map=vec3(.5,.5,1.);
  if(m<.5)base*=.62+texture2D(rust,U).g*1.25;
  else if(m<1.5)base*=texture2D(wood,U).rgb*2.6+.26;
@@ -157,27 +169,50 @@ export function surface(engine){
  else if(m<3.5)base*=texture2D(rust,U).rgb*1.28+.44;
  else if(m<4.5){base*=texture2D(gravel,U).rgb*2.48+.22;map=texture2D(gravelN,U).rgb;}
  else if(m<5.5){base*=texture2D(brick,U).rgb*2.1+.2;}
- else if(m<6.5){base*=texture2D(bark,U).rgb*2.65+.23;}
+ else if(m<6.5){
+  vec3 grain=texture2D(firBark,U*.92).rgb;
+  base*=mix(texture2D(bark,U*.48).rgb*2.5+.21,grain*3.95+.07,.73);
+  map=vec3(.5+(grain.r-.32)*.53,.5+(grain.g-.28)*.42,1.);
+ }
  else if(m<7.5){
- vec2 q=P.xz*.127;
- vec3 moss=texture2D(grass,q).rgb*1.93;
- float t=smoothstep(.13,.53,texture2D(ground,q*.132).r+.1*n.y-.08);
- base*=mix(texture2D(ground,q*1.55).rgb*1.91,moss,t)+.19;
+ vec2 q=P.xz*.278;
+ vec3 turf=texture2D(grass,q).rgb*2.07;
+ float t=smoothstep(.117,.487,texture2D(ground,q*.095).r+.1*n.y-.08);
+ vec3 loam=texture2D(ground,q*1.75).rgb;
+ base*=mix(loam*2.25,turf,t)+.095;
+ base*=.63+texture2D(ground,q*2.54).r*1.37;
  }else if(m<8.5){
- vec2 q=vec2(P.x+P.z*.64,P.y*.88-P.z*.29)*K.y;
+ vec3 w=pow(abs(n),vec3(4.));w/=max(.001,w.x+w.y+w.z);
+ vec3 a=P*.265;
+ vec3 layers=texture2D(cliff,a.zy).rgb*w.x+texture2D(cliff,a.xz).rgb*w.y+texture2D(cliff,a.xy).rgb*w.z;
+ vec2 q=vec2(P.x+P.z*.68,P.y*.88-P.z*.22)*.44;
+ float grain=texture2D(rock,q*.53).r;
+ detailUV=q;
  map=texture2D(cliffN,q).rgb;
- base*=(texture2D(cliff,q).rgb*1.76+.18)*(texture2D(rock,q*.156).r*2.7+.68);
+ float wet=1.-smoothstep(-13.74,-12.28,P.y+grain*.6);
+ base*=mix(layers,layers.bgr,vec3(.26,.51,.33))*vec3(1.76,1.61,1.37)+.093;
+ base*=.66+grain*2.46-.41*wet;
+ float cap=smoothstep(.42,.84,n.y+layers.g*.68+grain*.54-.47)*smoothstep(-7.,-.5,P.y);
+ vec3 lichen=texture2D(ground,P.xz*.71).rgb;
+ base=mix(base,lichen*vec3(.72,.92,.42),cap*.89);
+ base+=vec3(.157,.177,.11)*smoothstep(.247,.352,grain)*smoothstep(-.2,.6,n.y);
  }else if(m<9.5){base*=texture2D(rock,U).rgb*4.1+.38;}
  else if(m<10.5){base*=texture2D(cliff,U).rgb*1.58+.28;}
  vec3 delta=P-cameraPosition;float d=length(delta);
- if(d<95.)n=relief(map,n,P,U,.87);
+ if(d<95.)n=relief(map,n,P,detailUV,.87);
  float sh=d<185.?litAt(P+n*.053):.81;
  if(m>6.5&&m<7.5){
   float cliffs=1.-smoothstep(.58,.86,n.y);
   float wet=1.-smoothstep(-13.6,-6.,P.y);
   base=mix(base*.68,texture2D(cliff,vec2(P.x+P.z*.78,P.y)*.096).rgb*.82,max(cliffs,wet));
   base*=.67+texture2D(ground,P.xz*.033).r*.79;
-  base*=.38+.66*texture2D(moss,vec2(.5)+vec2(P.x,P.z+720.)*vec2(2.4/512.,2.4/4096.)).r;
+  float cover=texture2D(moss,vec2(.5)+vec2(P.x,P.z+720.)*vec2(2.4/512.,2.4/4096.)).r;
+  if(d<43.){
+   vec4 debris=texture2D(litter,P.xz*.307);
+   float amount=(1.-smoothstep(24.,43.,d))*(1.-max(wet,cliffs))*(1.-.89*cover);
+   base=mix(base,debris.rgb*1.12,amount*debris.a);
+  }
+  base*=.49+.56*cover;
  }
  float diffuse=max(0.,dot(n,sun));float groundLight=.52+.29*n.y;
  vec3 tint=vec3(.7,.84,1.)*(groundLight+.11)*(.75+sh*.25)+vec3(1.17,.825,.444)*sh*(diffuse+.085);

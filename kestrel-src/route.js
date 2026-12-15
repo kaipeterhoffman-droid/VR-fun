@@ -1,6 +1,7 @@
 import {T,V,pi,tau,clamp,mix,smooth,random,group,add,bar,cyl,ball,ring,box,shape,mat,batch,grid} from './kit.js'
 import {u,skyCode,lightMap,sun} from './light.js'
 import {nursery} from './grove.js'
+import {stones} from './outcrops.js'
 import {decal,placard} from './engine.js'
 export const END=1440, X=s=>32*Math.sin(s*.009-.4)+13*Math.sin(s*.015+.2)
 export const yaw=s=>-Math.atan((X(s+1)-X(s-1))*.5)
@@ -223,7 +224,7 @@ function arch(p,s){
 }
 export function landscape(scene,renderer,material){
  const reflect=ocean(scene,renderer);mountainRange(scene,material)
- const world=group(scene),lots=[],makePlants=nursery(),rand=random(4849)
+ const world=group(scene),lots=[],plants=nursery(material),rand=random(4849)
  const shade=document.createElement('canvas')
  shade.width=512;shade.height=4096
  const ctx=shade.getContext('2d')
@@ -237,9 +238,32 @@ export function landscape(scene,renderer,material){
  }
  u.moss.value=new T.CanvasTexture(shade);u.moss.value.flipY=false
  const depth=lightMap(renderer,world,false)
- const r=()=>rand(),rock=new T.DodecahedronGeometry(1,0)
+ const r=()=>rand(),rockRandom=random(345608)
+ const rocks=stones.map(([points,triangles])=>{
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(Array.from(atob(points),ch=>ch.charCodeAt(0)/127.5-1),3))
+  g.setIndex(Array.from(atob(triangles),ch=>ch.charCodeAt(0)))
+  g.computeVertexNormals()
+  const out=g.toNonIndexed(),n=out.attributes.normal
+  out.deleteAttribute('normal');out.computeVertexNormals()
+  const flat=out.attributes.normal
+  for(let i=0;i<n.count;i++){
+   const v=V().fromBufferAttribute(flat,i).lerp(V().fromBufferAttribute(n,i),.58).normalize()
+   flat.setXYZ(i,...v)
+  }
+  return out
+ })
  function stone(p,x,y,z,w,h,t=w){
-  const o=shape(p,rock,m.rock,x,y,z,r()*.37,r()*tau,r()*.461);if(z< -562&&z> -726)o.rotation.set(0,0,0);o.scale.set(w,h,t);shadow(x,z,w*1.83,.88)
+  const near=Math.abs(x-X(-z))<15&&y<3
+  const id=Math.floor(rockRandom()*6)
+  const rock=rocks[id+(near?6:0)]
+  const o=shape(p,rock,m.rock,x,y,z,r()*.3,r()*tau,r()*.31)
+  if(z< -562&&z> -726)o.rotation.set(0,0,0)
+  o.scale.set(w,h,t);shadow(x,z,w*1.92,.95)
+  if(p.userData.distant){
+   const low=shape(p.userData.distant,rocks[id+12],m.rock,x,y,z)
+   low.scale.copy(o.scale);low.rotation.copy(o.rotation)
+  }
  }
  const features=group(world),villages=[]
  for(let s of [0,END]){
@@ -277,8 +301,10 @@ export function landscape(scene,renderer,material){
  }
  batch(features,material)
  for(let a=-128;a<END+176;a+=64){
-  let chunk=group(world),scenery=group(chunk),detail=group(chunk),forest=makePlants(chunk),meadow=makePlants(detail,true),spruce=makePlants(detail,2)
-  lots.push({chunk,detail,s:a+32})
+  let chunk=group(world),scenery=group(chunk),detail=group(chunk),stand=plants.block(chunk,a)
+  const boulders=group(chunk),distant=group(chunk)
+  boulders.userData.distant=distant
+  lots.push({chunk,detail,boulders,distant,s:a+32})
   let xx=[-166,-131,-106,-85,-71,-58,-48,-38,-30,-23,-18,-14,-11,-8,-6,-4,-2,0,2,4,6,8,11,14,18,23,30,38,48,58,71,85,106,131,166]
   grid(scenery,m.dirt,xx.length-1,22,(_,v,i)=>{let s=a+64*v;return path(s,xx[i],ground(xx[i],s))})
   for(let j=0;j<8;j++){
@@ -325,41 +351,72 @@ export function landscape(scene,renderer,material){
    let [xx,,z]=path(s,x),height=Math.min(6.1+r()**1.27*24,(Math.abs(x)-2.53)*4.41)
    let k=r()<(s>397&&s<597?.32:.034)?2:Math.floor(r()*2)
    shadow(xx,z,height*.295,.65);shadow(xx,z,1.215,.77)
-   let angle=r()*pi,v=.58+r()*.42
-   if(Math.abs(x)<11.1&&k!==2){
-    spruce.spruce(xx,h,z,height,(a*1000+j)|0)
-    cyl(detail,m.pine,xx,h+.463*height,z,.127+height*.008,height*1.046,'y',7,.045)
-    forest.plant(xx,h+height*.29,z,height*.34,height*.73,k,angle,v)
-   }else forest.plant(xx,h-1.18,z,height*.545,height,k,angle,v,Math.abs(x)<18?3:2)
-   if(Math.abs(x)<17&&(k===2||Math.abs(x)>=11.1))cyl(detail,m.pine,xx,h+.183*height-1,z,.053+height*.013,height*.44,'y',7,.062)
+   const seed=((r()*0x7fffffff)|0)^((r()*0x7fffffff)|0)
+   stand.tree(xx,h,z,height,x,s,k,seed)
   }
   for(let j=0;j<480;j++){
    let s=a+r()*64,x=(r()<.5?-1:1)*(1.68+r()**2*15),h=ground(x,s)
    if(h< -7||cut(s)>.05||s<24&&x<0||s>1418&&x>0)continue
-   let [xx,,z]=path(s,x);shadow(xx,z,.816,.44);meadow.plant(xx,h-.16,z,.75+r()*1.56,.36+r()*.63,Math.floor(r()*4),r()*pi,.86+r()*.37)
+   let [xx,,z]=path(s,x);shadow(xx,z,.816,.44)
+   const scale=r(),spread=r(),card=r(),a0=r(),b0=r()
+   const local=random(Math.floor(a0*0x7fffffff))
+   const forestFloor=Math.abs(x)>4&&s>34&&s<1390&&!(s>1150&&x>0)
+   const type=forestFloor&&card<.19?8:forestFloor&&card<.37?9+Math.floor(b0*2):card>.94?11:card>.82?14+Math.floor(b0*2):card>.54?13:12
+   const tall=type===8?.52+scale*.86:type<11?.68+scale*.98:.34+.65*scale
+   stand.herb(xx,h,z,tall,type,local)
+   if(spread<.5&&type>10)stand.herb(xx+.31,h-.01,z-.21,tall*.79,12,local)
+  }
+  // Vary density and blade height independently of the seed for the route.
+  const blade=random(178561+a)
+  for(let j=0;j<1140;j++){
+   let s=a+64*blade(),x=(blade()<.5?-1:1)*(1.73+blade()**1.3*9.2)
+   if(cut(s)>.05||bridge(s)||s<24&&x<0||s>1418&&x>0)continue
+   const y=ground(x,s)
+   if(y< -6.4)continue
+   const [px,,pz]=path(s,x),slope=ground(x+.5,s)-ground(x-.5,s)
+   const size=.516+.446*blade()+.176*Math.sin(s*.75+x*1.27)
+   shadow(px,pz,.66,.244)
+   stand.grass(px,y,pz,size,slope,blade,s)
   }
   for(let j=0;j<115;j++){
    let s=a+64*r(),x=(r()<.5?-1:1)*(3.4+r()**1.5*39),h=ground(x,s)
    if(h< -16||s>1170&&x>0&&h> -5||s<49&&x>0||cut(s)>.08||((s<29||s>1414)&&Math.abs(x)<11))continue
    let [xx,,z]=path(s,x),v=.461+r()*Math.min(6,(Math.abs(x)-3)*.55)
-   stone(scenery,xx,h-.49,z,v,v*(.47+r()*1.34))
+   stone(boulders,xx,h-.25,z,v,v*(.52+r()*.91))
+   if(Math.abs(x)<10&&v>.68){
+    let rr=random((s*739)*8|0)
+    for(let k=0;k<3;k++){
+     const tx=x+rr()*.65-.325,ts=s+(k%2?1:-1)*v*(.8+rr()*.62),ty=ground(tx,ts)
+     const [px,,pz]=path(ts,tx)
+     stand.herb(px,ty,pz,.55+rr()*.55,k===0?9:8,rr)
+    }
+   }
   }
   if(a>=512&&a<768)for(let j=0;j<55;j++){
    const s=584+r()*128,x=(r()<.5?-1:1)*(11+r()*10),[xx,,z]=path(s,x)
-   stone(scenery,xx,3,z,Math.abs(x)*.39,5+r()*17,3+r()*2.4)
-   if(s>595&&s<704)stone(scenery,X(s),15,-s,11,4+r()*2,10)
+   stone(boulders,xx,3,z,Math.abs(x)*.39,5+r()*17,3+r()*2.4)
+   if(s>595&&s<704)stone(boulders,X(s),15,-s,11,4+r()*2,10)
   }
   for(let j=0;j<32;j++){
    let s=a+64*r(),x=(r()<.5?-1:1)*(17+r()*86),h=ground(x,s)
    if(h< -19||h> -3)continue
-   const [xx,,z]=path(s,x),v=2+r()*6;stone(scenery,xx,h-1,z,v,v*(.6+r()*.68))
+   const [xx,,z]=path(s,x),v=2+r()*6;stone(boulders,xx,h-1,z,v,v*(.6+r()*.68))
   }
-  meadow.finish();forest.finish();spruce.finish();batch(scenery,material);batch(detail,material)
+  stand.finish();batch(scenery,material);batch(detail,material)
+  batch(boulders,material);batch(distant,material)
+  delete boulders.userData.distant
  }
  let prev=-999
  const update=function(s){
+  plants.update(s)
   for(let v of villages)v.village.visible=Math.abs(v.s-s)<271
-  for(let item of lots){item.chunk.visible=Math.abs(item.s-s)<337;item.detail.visible=Math.abs(item.s-s)<165}
+  for(let item of lots){
+   const d=Math.abs(item.s-s)
+   item.chunk.visible=d<337
+   item.detail.visible=d<165
+   item.boulders.visible=d<107
+   item.distant.visible=d>=107
+  }
   if(Math.abs(s-prev)>88){
    prev=s;depth(V(...path(s+36)),sun)
   }
